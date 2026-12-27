@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">Cinema Home</string>
+    <color name="night">#0B1730</color>
+    <style name="Home" parent="android:Theme.DeviceDefault.NoActionBar.Fullscreen">
+        <!-- Shown by Fire OS the moment the app is launched, before any of its code runs. -->
+        <item name="android:windowBackground">@color/night</item>
+        <item name="android:colorAccent">#FFFFFF</item>
+    </style>
+</resources>
