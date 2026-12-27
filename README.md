@@ -90,14 +90,15 @@ Tested with version 1.5.2
 ```bash
 adb install home-on-fire.apk
 ```
+Then switch its service on. This adds it to the list of enabled accessibility services and leaves any
+others in place:
+
 ```bash
-adb shell settings put secure enabled_accessibility_services io.github.toolicious.homeonfire/io.github.toolicious.homeonfire.HijackService
+adb shell 'S=io.github.toolicious.homeonfire/io.github.toolicious.homeonfire.HijackService; C=$(settings get secure enabled_accessibility_services); case "$C" in null|"") N=$S ;; *"$S"*) N=$C ;; *) N=$C:$S ;; esac; settings put secure enabled_accessibility_services "$N"; settings put secure accessibility_enabled 1'
 ```
-```bash
-adb shell settings put secure accessibility_enabled 1
-```
-The second command replaces any other accessibility services you have enabled. Open Home on Fire and
-choose **Cinema Home** as the target. No privileged permission needs to be granted.
+
+Open Home on Fire and choose **Cinema Home** as the target. No privileged permission needs to be
+granted.
 
 With the redirect on:
 - **Hold Home** for Fire TV's quick panel; its Settings tile opens all settings.
@@ -110,7 +111,14 @@ Launcher) to avoid the Home delay. This has not been tested here.
 With the remote: hold **Home > Settings > Applications > Manage Installed Applications**, then
 uninstall **Home on Fire** (if installed) and **Cinema Home**.
 
-With `adb`:
+With `adb`. If you enabled the redirect, first take its service out of the accessibility list. Other
+services stay enabled; accessibility is switched off only if none remain:
+
+```bash
+adb shell 'F=$(settings get secure accessibility_enabled); C=$(settings get secure enabled_accessibility_services); N=$(echo "$C" | tr ":" "\n" | grep -v -e "^io.github.toolicious.homeonfire/" -e "^null$" | tr "\n" ":"); N=${N%:}; if [ -n "$N" ]; then settings put secure enabled_accessibility_services "$N"; settings put secure accessibility_enabled "$F"; else settings delete secure enabled_accessibility_services; settings put secure accessibility_enabled 0; fi'
+```
+
+Then uninstall:
 
 ```bash
 adb uninstall io.github.toolicious.homeonfire
@@ -118,8 +126,8 @@ adb uninstall io.github.toolicious.homeonfire
 ```bash
 adb uninstall home.cinema.launcher
 ```
-If you enabled the redirect, also run `adb shell settings put secure accessibility_enabled 0`
-(skip this if you use other accessibility services).
+
+If you remove the apps with the remote instead, do not clear the accessibility list by hand.
 
 ## Performance
 Measured on the tested device. Details and method in [docs/performance.md](docs/performance.md).
